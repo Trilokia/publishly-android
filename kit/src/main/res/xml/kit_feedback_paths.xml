@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the feedback FileProvider may share: only the kit's own folder in the cache (the report
+     file and the shrunk screenshot), nothing else of the app's -->
+<paths>
+    <cache-path name="publishly_feedback" path="publishly_feedback/" />
+</paths>

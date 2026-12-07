@@ -12,6 +12,8 @@ import android.widget.RatingBar
 import android.widget.TextView
 import inc.trilokia.publishly.kit.KitTheme
 import inc.trilokia.publishly.kit.R
+import inc.trilokia.publishly.kit.feedback.Feedback
+import inc.trilokia.publishly.kit.feedback.FeedbackKind
 import inc.trilokia.publishly.kit.update.JsonUpdates
 import inc.trilokia.publishly.kit.whatsnew.WhatsNew
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +27,7 @@ import java.util.concurrent.TimeUnit
  * ```
  * a good moment ─► due? ─ yes ─► our own prompt "Enjoying the app?" with five stars
  *                                  ├─ 4 or 5 stars ─► Play's review sheet ─ Play refuses ─► the app's Play listing
- *                                  ├─ 1 to 3 stars ─► "Send feedback": the mail app, to [feedbackEmail], rating and device filled in
+ *                                  ├─ 1 to 3 stars ─► "Send feedback": the [feedback] form, or the mail app to [feedbackEmail]
  *                                  ├─ Not now ─► rests [restMs]
  *                                  └─ Don't ask again ─► never again on this phone
  * ```
@@ -45,7 +47,10 @@ import java.util.concurrent.TimeUnit
  * The defaults are the PGT apps' habit (ask from the second day on) tightened a little.
  * Everything is kept in SharedPreferences, so it survives app restarts but not a reinstall.
  *
- * @param feedbackEmail where low ratings go. Null means a low rating just rests, like "Not now".
+ * @param feedback where low ratings go: the full feedback form (message, screenshot, technical
+ *   details, the app's last crash), sent your [Feedback] way. Wins over [feedbackEmail].
+ * @param feedbackEmail where low ratings go without a [feedback]: a plain mail with the rating,
+ *   the version and the phone. Null (and no [feedback]) means a low rating just rests, like "Not now".
  * @param feedbackSubject the mail subject; the default names the app and its version.
  * @param goodRating the lowest star count that goes to Play (4: four and five stars).
  */
@@ -58,6 +63,7 @@ class ReviewAsk(
     val feedbackEmail: String? = null,
     private val feedbackSubject: String? = null,
     val goodRating: Int = 4,
+    val feedback: Feedback? = null,
 ) {
     /** What the user said to our own prompt. */
     enum class Answer { RATE, FEEDBACK, LATER, NEVER }
@@ -122,7 +128,7 @@ class ReviewAsk(
     /** Which way [stars] goes: Play, or feedback (or just a rest when there is no feedback address). */
     fun answerFor(stars: Int): Answer = when {
         stars >= goodRating -> Answer.RATE
-        feedbackEmail != null -> Answer.FEEDBACK
+        feedback != null || feedbackEmail != null -> Answer.FEEDBACK
         else -> Answer.LATER
     }
 
@@ -149,11 +155,16 @@ class ReviewAsk(
     val lastRating: Int get() = prefs.getInt(KEY_RATING, 0)
 
     /**
-     * Opens the mail app with a message to [feedbackEmail]: the subject, and a body that starts
-     * with the rating and ends with the app version and the phone, so you know what you're
-     * reading. Does nothing without an address or a mail app.
+     * With a [feedback], opens its form with the rating shown. Otherwise opens the mail app with a
+     * message to [feedbackEmail]: the subject, and a body that starts with the rating and ends with
+     * the app version and the phone, so you know what you're reading. Does nothing without either,
+     * or without a mail app.
      */
     fun sendFeedback(context: Context, stars: Int = 0) {
+        feedback?.let {
+            it.open(context, FeedbackKind.BUG, stars)
+            return
+        }
         val to = feedbackEmail ?: return
         val version = WhatsNew.currentVersionName(app)
         val subject = feedbackSubject ?: app.getString(R.string.kit_feedback_subject, appName, version)

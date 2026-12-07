@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0
+
+Feedback and bug reports. Nothing changes for an app that doesn't use them; the version is all a 3.0 app changes.
+
+- **`Feedback`** (in `kit`, package `inc.trilokia.publishly.kit.feedback`): a form with Problem / Idea / Question / Other, a message, a screenshot from the photo picker (no permission), "Include technical details" and "See what's sent". It sends a text report: the app (version, debug or release, where it was installed from, install and update dates, how long it has run), the device (model, phone / tablet / TV / Fire TV / Chromebook, Android and security patch, CPU, memory, storage, screen, font scale, battery, WebView version), the app's `extras`, the last crash or freeze, the steps written with `feedback.log(...)`, and the app's own logcat. Emails, phone numbers, link queries and tokens are taken out of the technical parts (`Scrub`), tested on real logcat and stack-trace lines.
+- **Three ways to send:** `FeedbackSend.Email(address, plusTag)` opens the mail app with the report and screenshot attached (`ACTION_SEND` with a `mailto:` selector, so only mail apps, and through the kit's own `FeedbackFileProvider`, so it never clashes with an app's FileProvider); `FeedbackSend.Webhook(url, headers)` posts JSON to your server; `FeedbackSend.GitHub(owner, repo)` opens a filled-in issue without the logs.
+- **Several apps, one inbox:** every subject reads `[appkey] Bug · 1.4.2 (42) · #CJ-7F3A`, the ticket is also in the file name and the report, and `plusTag = true` sends each app's mail to `you+appkey@…` for one filter per app.
+- **Crashes and freezes:** `catchCrashes` (on by default) writes an uncaught exception with the logcat of that moment to a file and hands it on to the handler that was there before (Crashlytics keeps working). On Android 11+, ANRs (with their thread dump) and native crashes come from `ApplicationExitInfo`. On the next start, `CrashReportPrompt(feedback)` (Compose) or `feedback.askAboutLastProblem(activity)` (View) asks once to send a report.
+- **Screens:** `FeedbackScreen(feedback, onDone = …)` in `kit-compose` (with `rememberFeedbackState` to draw it yourself), `feedback.open(activity)` for the plain-View `FeedbackActivity` in the app's colours.
+- **`ReviewAsk(feedback = …)`:** a 1–3 star rating opens the feedback form with the rating shown. `feedbackEmail` alone works as before.
+- 30 new `kit_feedback_*` strings, in English and Hindi.
+- `kit-compose` now depends on `androidx.activity:activity-compose`, for the photo picker.
+- Sample: a "Feedback and bug reports" group on Home (the Compose form, and a "Crash the app" row that shows the after-crash prompt on the next start), the View form among the View rows, and low ratings now open the form.
+
 ## 3.0.0
 
 The one change an app that shows "More apps" must make: add `implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.0.0")` (Compose; it brings `kit-promo` with it) or `implementation("com.github.Trilokia.publishly-android:kit-promo:v3.0.0")` (View). Classes, packages, strings and behaviour are unchanged. Apps without "More apps" change nothing but the version, and lose the package visibility they never used. Found when Card Juggler, a privacy-first app that uses the kit only for updates and review, showed the launcher query in its merged manifest.

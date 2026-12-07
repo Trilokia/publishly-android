@@ -22,6 +22,37 @@
     <string name="kit_feedback_subject">Feedback on %1$s %2$s</string>
     <string name="kit_feedback_rating">My rating: %1$d / 5</string>
     <string name="kit_feedback_body">What could be better?</string>
+    <!-- The feedback form (Feedback, FeedbackActivity, FeedbackScreen) and the crash prompt -->
+    <string name="kit_feedback_title">Send feedback</string>
+    <string name="kit_feedback_kind_label">What’s it about?</string>
+    <string name="kit_feedback_kind_bug">Problem</string>
+    <string name="kit_feedback_kind_idea">Idea</string>
+    <string name="kit_feedback_kind_question">Question</string>
+    <string name="kit_feedback_kind_other">Other</string>
+    <string name="kit_feedback_hint_bug">What happened, and what did you expect?</string>
+    <string name="kit_feedback_hint_idea">What would make the app better for you?</string>
+    <string name="kit_feedback_hint_question">What would you like to know?</string>
+    <string name="kit_feedback_hint_other">Write your message</string>
+    <string name="kit_feedback_contact_hint">Your email, if you’d like a reply (optional)</string>
+    <string name="kit_feedback_screenshot">Add a screenshot</string>
+    <string name="kit_feedback_screenshot_remove">Remove screenshot</string>
+    <string name="kit_feedback_details">Include technical details</string>
+    <string name="kit_feedback_details_help">App version, phone model and the app’s recent logs, to help fix problems. No contacts, files or messages.</string>
+    <string name="kit_feedback_details_see">See what’s sent</string>
+    <string name="kit_feedback_preview_title">What’s sent</string>
+    <string name="kit_feedback_problem_included">The report of the app’s last crash (%1$s) is included.</string>
+    <string name="kit_feedback_github_note">This opens a public issue on GitHub. Logs are left out.</string>
+    <string name="kit_feedback_send">Send</string>
+    <string name="kit_feedback_sending">Sending…</string>
+    <string name="kit_feedback_sent">Thanks! Your feedback was sent.</string>
+    <string name="kit_feedback_failed">Couldn’t send it. Check your connection and try again.</string>
+    <string name="kit_feedback_no_mail_app">No email app found. Please write to %1$s</string>
+    <string name="kit_feedback_no_browser">No browser found to open the page.</string>
+    <string name="kit_feedback_mail_details">Technical details are in the attached file %1$s.</string>
+    <string name="kit_feedback_crash_title">Sorry, the app closed unexpectedly</string>
+    <string name="kit_feedback_crash_title_anr">Sorry, the app stopped responding</string>
+    <string name="kit_feedback_crash_message">A report helps us fix it. You can see everything in it before it’s sent.</string>
+    <string name="kit_feedback_crash_report">Send report</string>
     <!-- Promoting your own apps (AppPromos, in kit-promo). Kept in kit so overrides and R.string.kit_get keep working, and the prompts you draw yourself can use them -->
     <string name="kit_more_apps">More apps from us</string>
     <string name="kit_more_apps_from">More apps from %1$s</string>

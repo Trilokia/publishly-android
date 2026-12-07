@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,11 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.StarRate
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ViewList
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -50,6 +55,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +70,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.TextAutoSize
+import inc.trilokia.publishly.kit.compose.CrashReportPrompt
 import inc.trilokia.publishly.kit.compose.FeaturedPromoDialog
+import inc.trilokia.publishly.kit.compose.FeedbackScreen
 import inc.trilokia.publishly.kit.compose.MoreAppsLayout
 import inc.trilokia.publishly.kit.compose.MoreAppsList
 import inc.trilokia.publishly.kit.compose.MoreAppsRow
@@ -77,6 +85,8 @@ import inc.trilokia.publishly.kit.compose.UpdatePrompt
 import inc.trilokia.publishly.kit.compose.UpdateReadyBar
 import inc.trilokia.publishly.kit.compose.WhatsNewDialog
 import inc.trilokia.publishly.kit.compose.WhatsNewList
+import inc.trilokia.publishly.kit.feedback.Feedback
+import inc.trilokia.publishly.kit.feedback.FeedbackResult
 import inc.trilokia.publishly.kit.oss.OpenSource
 import inc.trilokia.publishly.kit.promo.AppPromos
 import inc.trilokia.publishly.kit.review.ReviewAsk
@@ -112,11 +122,13 @@ class MainActivity : ComponentActivity() {
         // dialog shows); a real app passes jsonUrl = "https://your-site/update.json"
         updates = Updates(this, jsonUrl = null, bundledJson = asset("update.json"))
 
+        // Built in SampleApp, so it catches crashes from the start
+        val feedback = (application as SampleApp).feedback
         // Always due, so the prompt shows on every tap (a real app keeps the defaults)
-        // Low ratings (1 to 3 stars) go to this address instead of Play; put your real one here
+        // Low ratings (1 to 3 stars) open the feedback form instead of Play
         val reviewAsk = ReviewAsk(
             this, minEvents = 1, minAgeMs = 0L, restMs = 0L, maxAsks = Int.MAX_VALUE,
-            feedbackEmail = "feedback@example.com",
+            feedback = feedback,
         )
         // Your own apps: the server copy when it exists, the bundled copy until then. The bundled copy
         // (assets/promo/apps.json, the repo's promo/apps.json with the icons shipped as assets) shows
@@ -142,7 +154,10 @@ class MainActivity : ComponentActivity() {
             SampleTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
                 var customLook by rememberSaveable { mutableStateOf(false) }
+                var feedbackOpen by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = tab != Tab.HOME) { tab = Tab.HOME }
+                // Steps for the feedback report: what the user did before writing in
+                LaunchedEffect(tab) { feedback.log("Opened the ${tab.label} tab") }
                 val scope = rememberCoroutineScope()
                 val snackbarHost = remember { SnackbarHostState() }
                 // Dialog, bottom sheet or snackbar, for the update and review prompts (the Home switch)
@@ -157,11 +172,18 @@ class MainActivity : ComponentActivity() {
                 WhatsNewDialog(whatsNew)
                 // Our own "Enjoying the app?" prompt; shows itself after reviewAsk.requestIfDue()
                 ReviewPrompt(reviewAsk, presentation = style, snackbarHostState = snackbarHost)
+                // After a crash: "Sorry, the app closed unexpectedly", once, with Send report
+                CrashReportPrompt(feedback, onReport = { feedbackOpen = true })
                 // The update prompt again, on demand, to show the chosen style
                 var forcedUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
                 forcedUpdate?.let { UpdatePrompt(it, style, snackbarHostState = snackbarHost, onDismiss = { forcedUpdate = null }) }
 
-                if (customLook) {
+                if (feedbackOpen) {
+                    FeedbackPage(feedback, onClose = { result ->
+                        feedbackOpen = false
+                        if (result == FeedbackResult.SENT) scope.launch { snackbarHost.showSnackbar("Thanks! Your feedback was sent.") }
+                    })
+                } else if (customLook) {
                     CustomLookScreen(updates, customReviewAsk, customPromos, whatsNew, onBack = { customLook = false })
                 } else Scaffold(
                     snackbarHost = { SnackbarHost(snackbarHost) },
@@ -206,6 +228,12 @@ class MainActivity : ComponentActivity() {
                             onWhatsNewView = { whatsNew.openList(this@MainActivity) },
                             onLicencesView = { OpenSource.open(this@MainActivity) },
                             onCustomLook = { customLook = true },
+                            onFeedback = { feedbackOpen = true },
+                            onFeedbackView = { feedback.open(this@MainActivity) },
+                            onCrash = {
+                                feedback.log("Tapped Crash the app")
+                                throw IllegalStateException("Sample crash from the Feedback demo")
+                            },
                         )
                         Tab.APPS -> AppsTab(padding, promos)
                         Tab.NEWS -> WhatsNewScreen(padding, whatsNew, whatsNewGitHub)
@@ -235,6 +263,9 @@ private fun HomeScreen(
     onWhatsNewView: () -> Unit,
     onLicencesView: () -> Unit,
     onCustomLook: () -> Unit,
+    onFeedback: () -> Unit,
+    onFeedbackView: () -> Unit,
+    onCrash: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -267,6 +298,13 @@ private fun HomeScreen(
             }
         }
         item {
+            Section("Feedback and bug reports") {
+                ActionRow(Icons.Outlined.Feedback, "Send feedback", "The Compose form: message, screenshot, technical details, the mail app", onFeedback)
+                HorizontalDivider()
+                ActionRow(Icons.Outlined.BugReport, "Crash the app", "Throws an exception; the next start offers to send the report", onCrash)
+            }
+        }
+        item {
             Section("Draw it yourself") {
                 ActionRow(Icons.Outlined.Brush, "Custom look", "The kit's dialogs in your style, or your own dialogs through the content slots", onCustomLook)
             }
@@ -278,6 +316,8 @@ private fun HomeScreen(
                 ActionRow(Icons.AutoMirrored.Outlined.ViewList, "What's new", "The plain-View list", onWhatsNewView)
                 HorizontalDivider()
                 ActionRow(Icons.Outlined.Description, "Open source licences", "The plain-View list", onLicencesView)
+                HorizontalDivider()
+                ActionRow(Icons.Outlined.Feedback, "Send feedback", "The plain-View form, the one a low rating opens", onFeedbackView)
             }
         }
     }
@@ -371,5 +411,34 @@ private fun WhatsNewScreen(padding: PaddingValues, own: WhatsNew, gitHub: WhatsN
     Column(Modifier.padding(padding)) {
         Choices(listOf("This app", "GitHub commits"), source) { source = it }
         WhatsNewList(if (source == 0) own else gitHub, Modifier.fillMaxSize())
+    }
+}
+
+/** The feedback form on a page of its own, with a back arrow: how an app would show it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FeedbackPage(feedback: Feedback, onClose: (FeedbackResult?) -> Unit) {
+    BackHandler { onClose(null) }
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Send feedback") },
+                navigationIcon = {
+                    IconButton(onClick = { onClose(null) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
+                },
+            )
+        },
+    ) { padding ->
+        FeedbackScreen(
+            feedback,
+            // Above the keyboard while the message is typed
+            modifier = Modifier.fillMaxSize().imePadding(),
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp,
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = padding.calculateBottomPadding() + 16.dp,
+            ),
+            onDone = { onClose(it) },
+        )
     }
 }

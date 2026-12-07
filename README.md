@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>The in-app side of <a href="https://github.com/Trilokia/publishly">Publishly</a>, for Android.</strong><br>
-  In-app updates, a review prompt that asks you first, your other apps from a JSON feed, a What's new screen and an open source licence list, in one theme.<br>
+  In-app updates, a review prompt that asks you first, feedback with bug reports (device details, logs, the last crash), your other apps from a JSON feed, a What's new screen and an open source licence list, in one theme.<br>
   Plain Kotlin at the core for View apps, a Compose module for new ones. No ad SDK, no analytics, no permissions beyond <code>INTERNET</code>, and no view of the phone's other apps unless you add "More apps".
 </p>
 
@@ -15,7 +15,7 @@
   &nbsp;·&nbsp;
   <a href="#2-quick-start-a-compose-app">Quick start</a>
   &nbsp;·&nbsp;
-  <a href="#11-the-sample-app">Sample app</a>
+  <a href="#12-the-sample-app">Sample app</a>
   &nbsp;·&nbsp;
   <a href="https://publishly.trilokiainc.com">Publishly</a>
   &nbsp;·&nbsp;
@@ -45,12 +45,12 @@
 </tr>
 </table>
 
-Recorded from the sample app in [`sample/`](sample) (section 11) on an API 33 emulator; the colours are the emulator's wallpaper, through Material You. Stills of every screen are in [docs/screenshots](docs/screenshots). Each section below has the flow it follows and the same recording.
+Recorded from the sample app in [`sample/`](sample) (section 12) on an API 33 emulator; the colours are the emulator's wallpaper, through Material You. Stills of every screen are in [docs/screenshots](docs/screenshots). Each section below has the flow it follows and the same recording.
 
 | Module | What's in it |
 | --- | --- |
-| `kit` | `Updates` (`PlayUpdates` + `JsonUpdates`), `AppReview`, `ReviewAsk`, `WhatsNew`, `KitTheme`, with plain-View screens and dialogs for each. No Compose dependency, and no package visibility: an app with only `kit` can't see the phone's other apps. |
-| `kit-compose` | `SyncKitTheme()`, `UpdateFlow()`, `UpdatePrompt()`, `UpdateReadyBar()`, `ReviewPrompt()`, `StarRating()`, `WhatsNewList()`, `WhatsNewDialog()`, each prompt with a slot to draw it yourself and a `remember…State()` behind it. Depends on `kit`. |
+| `kit` | `Updates` (`PlayUpdates` + `JsonUpdates`), `AppReview`, `ReviewAsk`, `Feedback`, `WhatsNew`, `KitTheme`, with plain-View screens and dialogs for each. No Compose dependency, and no package visibility: an app with only `kit` can't see the phone's other apps. |
+| `kit-compose` | `SyncKitTheme()`, `UpdateFlow()`, `UpdatePrompt()`, `UpdateReadyBar()`, `ReviewPrompt()`, `StarRating()`, `FeedbackScreen()`, `CrashReportPrompt()`, `WhatsNewList()`, `WhatsNewDialog()`, each prompt with a slot to draw it yourself and a `remember…State()` behind it. Depends on `kit`. |
 | `kit-promo` | "More apps" for View apps: `AppPromos` (the feed, `openList()`, `showFeaturedDialog()`), `PromoIcons`, `MoreAppsActivity`. The one module that adds a `<queries>` block for launcher apps, so it can tell which of your apps are installed; that also lets the app see most of the phone's apps, which is why it's separate. Depends on `kit`. |
 | `kit-promo-compose` | `MoreAppsRow()`, `MoreAppsList()`, `FeaturedPromoDialog()`, `rememberFeaturedPromoState()`, `PromoIcon()`. Depends on `kit-promo` and `kit-compose`. |
 | `kit-oss` | The open source licence list for View apps: `OpenSource` (the data, `open()`) and `OpenSourceActivity`, on [AboutLibraries](https://github.com/mikepenz/AboutLibraries) core. Separate, so an app with its own licence screen doesn't carry it, and with no Compose in it, so a View app's licence list doesn't name Compose. Depends on `kit`. |
@@ -66,13 +66,14 @@ Kotlin, minSdk 24, built with AGP 9.0.1 / compileSdk 36.
 3. [Quick start: a View app](#3-quick-start-a-view-app)
 4. [In-app updates](#4-in-app-updates)
 5. [In-app review](#5-in-app-review)
-6. [Your own apps' promo](#6-your-own-apps-promo-apppromos)
-7. [What's new](#7-whats-new-whatsnew)
-8. [Open source licences](#8-open-source-licences)
-9. [Theme](#9-theme-one-look-for-every-element-kittheme), [customising each element](#customise-each-element), [drawing the prompts yourself](#draw-the-prompts-yourself), [changing the words](#change-the-words)
-10. [Before you ship](#10-before-you-ship)
-11. [The sample app](#11-the-sample-app)
-12. [Build and test](#12-build-and-test)
+6. [Feedback and bug reports](#6-feedback-and-bug-reports-feedback)
+7. [Your own apps' promo](#7-your-own-apps-promo-apppromos)
+8. [What's new](#8-whats-new-whatsnew)
+9. [Open source licences](#9-open-source-licences)
+10. [Theme](#10-theme-one-look-for-every-element-kittheme), [customising each element](#customise-each-element), [drawing the prompts yourself](#draw-the-prompts-yourself), [changing the words](#change-the-words)
+11. [Before you ship](#11-before-you-ship)
+12. [The sample app](#12-the-sample-app)
+13. [Build and test](#13-build-and-test)
 
 ## 1. Add it
 
@@ -88,22 +89,22 @@ dependencyResolutionManagement {
 }
 ```
 
-In the app module (the latest release is `v3.0.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
+In the app module (the latest release is `v3.1.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
 
 ```kotlin
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit:v3.0.0")
-    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.0.0")         // Compose apps only
-    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.0.0")           // "More apps", View apps (AppPromos), see section 6
-    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.0.0")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.0.0")             // the open source licence list, View apps (OpenSource.open), see section 8
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.0.0")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
+    implementation("com.github.Trilokia.publishly-android:kit:v3.1.0")
+    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.1.0")         // Compose apps only
+    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.1.0")           // "More apps", View apps (AppPromos), see section 7
+    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.1.0")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.1.0")             // the open source licence list, View apps (OpenSource.open), see section 9
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.1.0")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
 }
 ```
 
 Take only what the app shows. A View app takes `kit`, plus `kit-promo` and `kit-oss` for those features; a Compose app takes `kit` and `kit-compose`, plus `kit-promo-compose` and `kit-oss-compose`.
 
-Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.0.0`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss` and `kit-oss-compose`.
+Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.1.0`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss` and `kit-oss-compose`.
 
 `kit` declares the `INTERNET` permission and nothing else. Only `kit-promo` (also through `kit-promo-compose`) adds package visibility: a `<queries>` block for apps with a launcher icon. Android 11+ hides other apps unless asked, and "More apps" needs to know which of your apps are installed (to list them last, with Open) and to open them. That query also lets the app see most of the phone's other apps, so an app that promises to stay private shouldn't take `kit-promo` unless it shows "More apps". Nothing is read or sent either way, and nothing else needs adding to the manifest.
 
@@ -168,7 +169,7 @@ class MainActivity : ComponentActivity() {
 
 ## 3. Quick start: a View app
 
-The same features without Compose. Every screen has a plain-View version that takes the app's colours (see [Theme](#9-theme-one-look-for-every-element-kittheme)). The promo lines need `kit-promo`, the licence screen `kit-oss`.
+The same features without Compose. Every screen has a plain-View version that takes the app's colours (see [Theme](#10-theme-one-look-for-every-element-kittheme)). The promo lines need `kit-promo`, the licence screen `kit-oss`.
 
 ```kotlin
 class MainActivity : AppCompatActivity() {   // ComponentActivity or AppCompatActivity, for Play updates
@@ -365,7 +366,8 @@ flowchart TD
 ```kotlin
 val reviewAsk = ReviewAsk(
     context,
-    feedbackEmail = "you@example.com",            // where 1 to 3 stars go; null = a low rating just rests
+    feedback = feedback,                          // where 1 to 3 stars go: the feedback form (section 6)
+    feedbackEmail = "you@example.com",            // or, without a feedback, a plain mail; neither = a low rating just rests
     feedbackSubject = "Feedback on My App",       // optional; the default names the app and its version
     goodRating = 4,                                // the lowest star count that goes to Play
 )
@@ -383,21 +385,91 @@ reviewAsk.recordEvent()
 reviewAsk.askIfDue(activity)   // true when it asked
 ```
 
-The feedback mail opens in the user's mail app with your address, the subject, and a body that starts with "My rating: 2 / 5" and ends with the app's version and the phone model, so you know what you're reading. `reviewAsk.lastRating` keeps the last rating given. `StarRating(rating, onRating)` is the animated star row on its own, for your own screens.
+With `feedback`, a low rating opens the feedback form ([section 6](#6-feedback-and-bug-reports-feedback)) with "My rating: 2 / 5" at the top, so the user can attach a screenshot and the technical details. With only `feedbackEmail`, the mail app opens with your address, the subject, and a body that starts with "My rating: 2 / 5" and ends with the app's version and the phone model. `reviewAsk.lastRating` keeps the last rating given. `StarRating(rating, onRating)` is the animated star row on its own, for your own screens.
 
 `reviewAsk.requestPrompt()` raises the prompt regardless of the rule, for a "Rate this app" row in Settings. The halves on their own: `AppReview.askOrOpenStore(activity)` (Play's sheet, or the listing), `AppReview.ask(activity)` (just the sheet), `AppReview.openStore(context)` (just the listing). `reviewAsk.stop()` ends the asks on this phone for good. The one case nobody can detect: Play accepting the request and then quietly skipping the sheet; the fallback covers Play refusing outright.
 
 <br clear="right">
 
-## 6. Your own apps' promo (`AppPromos`)
+## 6. Feedback and bug reports (`Feedback`)
+
+Most users who write in say "it doesn't work", from a phone you've never seen, on a version you've forgotten. `Feedback` is a form that sends everything you need to fix the problem, so you don't have to write back and ask. It needs no server, uses the user's own mail app by default, and asks for no permission.
+
+```mermaid
+flowchart TD
+    row(["Send feedback" in Settings]) --> form
+    low([1 to 3 stars in the review prompt]) --> form
+    crash([Next start after a crash or freeze: Send report?]) --> form
+    form["The form: Problem / Idea / Question / Other, message, screenshot, Include technical details, See what's sent"]
+    form -- Email --> mail(["Mail app: to you+appkey@…, subject [appkey] Bug · 1.4.2 (42) · #CJ-7F3A, report-CJ-7F3A.txt attached"])
+    form -- Webhook --> post([JSON POST to your server])
+    form -- GitHub --> issue([A filled-in new issue, without the logs])
+```
+
+Build it once, in `Application.onCreate`, so crashes are caught from the first screen on:
+
+```kotlin
+class MyApp : Application() {
+    lateinit var feedback: Feedback
+
+    override fun onCreate() {
+        super.onCreate()
+        feedback = Feedback(
+            this,
+            send = FeedbackSend.Email("you@example.com", plusTag = true),   // mail goes to you+cardjuggler@example.com
+            extras = { mapOf("Cards saved" to cards.count().toString()) },  // your own facts, read when a report is written
+        )
+    }
+}
+
+feedback.log("Opened the Shop tab")        // steps: what the user did before writing in (or Feedback.step(...) anywhere)
+
+// Compose: the form in a page of your own, and the after-crash prompt next to your other prompts
+FeedbackScreen(feedback, onDone = { closeThePage() })
+CrashReportPrompt(feedback, onReport = { openTheFeedbackPage() })
+
+// View: the kit's own screen in the app's colours, and the after-crash dialog
+feedback.open(activity)                    // or open(activity, FeedbackKind.IDEA)
+feedback.askAboutLastProblem(activity)     // in the first screen's onCreate
+```
+
+**What the report holds.** With "Include technical details" on (the default; the user can turn it off, and "See what's sent" shows the whole report first), the attached `report-CJ-7F3A.txt` has:
+
+| Section | What's in it |
+| --- | --- |
+| Message | Type, rating (from the review prompt), the message |
+| App | Name, package, version and code, debug or release, where it was installed from (Google Play, Amazon, not from a store), first install and last update, how long it has been running, language, dark mode |
+| Device | Maker and model, phone / tablet / TV / Fire TV / Chromebook, Android version and security patch, CPU, free memory and storage, screen size and density, font scale, battery and battery saver, WebView version, time zone; the network type only if the app already holds `ACCESS_NETWORK_STATE` |
+| From the app | Your `extras` |
+| Last problem | The newest crash or freeze of the last 3 days: the stack trace and the logcat of that moment (the kit's crash catcher), or on Android 11+ the system's record of an ANR (with its thread dump) or a native crash |
+| Steps | The last 200 `feedback.log(...)` lines; they survive a crash and a restart |
+| Logcat | The app's own last 500 lines. An app may read its own logcat without a permission; it never sees other apps' |
+
+Email addresses, phone numbers, the query part of links, and long tokens are taken out of the technical sections (`Scrub`). The user's own message is left as they wrote it.
+
+**Crashes.** `catchCrashes` (on by default) writes an uncaught exception to a file with the logcat of that moment, then passes it to the handler that was there before, so Crashlytics and Android's own crash dialog work as before. On the next start, `CrashReportPrompt` / `askAboutLastProblem` asks once: "Sorry, the app closed unexpectedly. Send report?". On Android 11+, freezes (ANRs) and native crashes come from the system's own records (`ApplicationExitInfo`), so they are reported too. Problems from before the app first built a `Feedback`, or older than `problemWindowMs`, are left out.
+
+**Where it goes:**
+
+| `send` | Best for | Notes |
+| --- | --- | --- |
+| `FeedbackSend.Email(address, plusTag)` | Every app, one or many | The user's mail app, with the report and screenshot attached, from their own address, so you can reply. With `plusTag = true` each app writes to `you+appkey@…`: one inbox, one filter per app. |
+| `FeedbackSend.Webhook(url, headers)` | Your own inbox; TV apps (TVs rarely have a mail app) | A JSON POST (`app`, `version`, `ticket`, `kind`, `message`, `rating`, `contact`, `report`, `screenshot` as base64). The form asks for the user's email, optionally, so you can reply. A header key in an APK can be read: treat it as a rate-limit key, not a secret. |
+| `FeedbackSend.GitHub(owner, repo, labels)` | Open source apps | Opens a filled-in new issue. Issues are public, so logs and steps are left out. |
+
+**Keeping several apps apart.** Every mail has the same subject shape, `[appkey] Bug · 1.4.2 (42) · #CJ-7F3A`, and a ticket (the app's initials and four characters) that is also in the file name and the report. In Gmail, with `plusTag = true`, make one filter per app: *Search mail* → To: `you+cardjuggler@gmail.com` → *Create filter* → *Apply the label* `Feedback/Card Juggler` (and *Skip the Inbox* if you like). Search `subject:"[cardjuggler] Bug"` for one app's bugs, or the ticket to find one report. `appKey` and `ticketPrefix` can be set by hand; by default they come from the app name.
+
+Draw the form yourself with `rememberFeedbackState(feedback)`: `kind`, `message`, `includeDetails`, `screenshot`, `attach(uri)`, `preview()`, `canSend`, `send { … }`. The report and the subject on their own: `feedback.report(draft)` and `feedback.subject(draft)`. If no mail app is found (common on TVs), the form shows your address instead.
+
+## 7. Your own apps' promo (`AppPromos`)
 
 Cross-promotion without an ad network: a JSON file on your server lists your apps, and every app shows them: the ones the phone doesn't have yet first, then the ones it has, with an "Installed · Thanks!" label and an Open button. Edit the file, and all apps pick it up within a day.
 
 It lives in its own modules, `kit-promo` (the feed, the View screen and dialog) and `kit-promo-compose` (the Compose row, list and dialog), with the same package names as before (`inc.trilokia.publishly.kit.promo`, `inc.trilokia.publishly.kit.compose`):
 
 ```kotlin
-implementation("com.github.Trilokia.publishly-android:kit-promo:v3.0.0")           // View apps
-implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.0.0")   // Compose apps (brings kit-promo with it)
+implementation("com.github.Trilokia.publishly-android:kit-promo:v3.1.0")           // View apps
+implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.1.0")   // Compose apps (brings kit-promo with it)
 ```
 
 **Package visibility.** `kit-promo` is the only module that adds a `<queries>` block to your merged manifest, for apps with a launcher icon (`MAIN` + `LAUNCHER`). Android 11+ hides other apps unless asked, and without it every one of your apps would look not installed: "Get" for an app the phone already has, and Open falling back to the Play page. That query lets the app see most of the phone's apps (nothing is read or sent; it is only what the app *can* see), which is why it isn't in `kit`. Opening a Play page needs no visibility. If you want the narrowest possible view, remove the kit's intent and name your own apps instead; the feed's other apps will then show as not installed:
@@ -495,7 +567,7 @@ lifecycleScope.launch {
 
 <br clear="right">
 
-## 7. What's new (`WhatsNew`)
+## 8. What's new (`WhatsNew`)
 
 A "What's new" screen, and a dialog that shows this version's notes once after an update:
 
@@ -549,7 +621,7 @@ lifecycleScope.launch { whatsNew.showDialog(activity, whatsNew.pending()) }
 
 <br clear="right">
 
-## 8. Open source licences
+## 9. Open source licences
 
 A screen listing every library the app uses, with its version, author and licence text. Nothing is written by hand: the [AboutLibraries](https://github.com/mikepenz/AboutLibraries) Gradle plugin scans the app's dependencies at build time and writes `res/raw/aboutlibraries.json`; Publishly Kit reads it back. It lives in its own modules, so an app with a licence screen of its own doesn't carry AboutLibraries: `kit-oss` has the data and the View screen and no Compose in it (the plugin lists every runtime dependency, so a View app's licence list would otherwise name Compose libraries it never uses), `kit-oss-compose` adds `OpenSourceScreen`. The classes keep their package names (`inc.trilokia.publishly.kit.oss`, `inc.trilokia.publishly.kit.compose`).
 
@@ -579,8 +651,8 @@ plugins {
     id("com.mikepenz.aboutlibraries.plugin.android")
 }
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.0.0")           // View apps: OpenSource.open(context)
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.0.0")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.1.0")           // View apps: OpenSource.open(context)
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.1.0")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
 }
 ```
 
@@ -603,7 +675,7 @@ The plugin needs network on the build machine to fetch SPDX licence texts the fi
 
 <br clear="right">
 
-## 9. Theme: one look for every element (`KitTheme`)
+## 10. Theme: one look for every element (`KitTheme`)
 
 <img src="docs/gif/theme-light-dark.gif" width="200" align="right" alt="Light and dark mode">
 
@@ -807,7 +879,31 @@ The strings, and where each one shows (the review prompt's labels also reach you
 | `kit_review_send_feedback` | Send feedback | Review prompt, 1–3 stars |
 | `kit_feedback_subject` | Feedback on %1$s %2$s | Feedback mail |
 | `kit_feedback_rating` | My rating: %1$d / 5 | Feedback mail |
-| `kit_feedback_body` | What could be better? | Feedback mail |
+| `kit_feedback_body` | What could be better? | Feedback mail (`feedbackEmail` only) |
+| `kit_feedback_title` | Send feedback | Feedback screen title |
+| `kit_feedback_kind_label` | What’s it about? | Feedback form |
+| `kit_feedback_kind_bug`, `_idea`, `_question`, `_other` | Problem, Idea, Question, Other | Feedback form |
+| `kit_feedback_hint_bug`, `_idea`, `_question`, `_other` | What happened, and what did you expect? … | The message box, per type |
+| `kit_feedback_contact_hint` | Your email, if you’d like a reply (optional) | Feedback form, Webhook only |
+| `kit_feedback_screenshot` | Add a screenshot | Feedback form |
+| `kit_feedback_screenshot_remove` | Remove screenshot | Feedback form |
+| `kit_feedback_details` | Include technical details | Feedback form |
+| `kit_feedback_details_help` | App version, phone model and the app’s recent logs, to help fix problems. No contacts, files or messages. | Feedback form |
+| `kit_feedback_details_see` | See what’s sent | Feedback form |
+| `kit_feedback_preview_title` | What’s sent | The report preview |
+| `kit_feedback_problem_included` | The report of the app’s last crash (%1$s) is included. | Feedback form, after a crash |
+| `kit_feedback_github_note` | This opens a public issue on GitHub. Logs are left out. | Feedback form, GitHub only |
+| `kit_feedback_send` | Send | Feedback form |
+| `kit_feedback_sending` | Sending… | Feedback form |
+| `kit_feedback_sent` | Thanks! Your feedback was sent. | Webhook sent (View screen) |
+| `kit_feedback_failed` | Couldn’t send it. Check your connection and try again. | Webhook failed |
+| `kit_feedback_no_mail_app` | No email app found. Please write to %1$s | No mail app |
+| `kit_feedback_no_browser` | No browser found to open the page. | GitHub, no browser |
+| `kit_feedback_mail_details` | Technical details are in the attached file %1$s. | Feedback mail |
+| `kit_feedback_crash_title` | Sorry, the app closed unexpectedly | Crash prompt |
+| `kit_feedback_crash_title_anr` | Sorry, the app stopped responding | Crash prompt, after an ANR |
+| `kit_feedback_crash_message` | A report helps us fix it. You can see everything in it before it’s sent. | Crash prompt |
+| `kit_feedback_crash_report` | Send report | Crash prompt |
 | `kit_more_apps` | More apps from us | More apps title (`kit-promo`) |
 | `kit_more_apps_from` | More apps from %1$s | More apps title, with a developer |
 | `kit_get` | Get | More apps, featured dialog (`kit-promo`) |
@@ -827,16 +923,17 @@ The strings, and where each one shows (the review prompt's labels also reach you
 
 The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whether or not the app takes `kit-promo`. A language the kit doesn't ship falls back to English; add a `values-xx/strings.xml` with the same names to your app and the kit speaks it.
 
-## 10. Before you ship
+## 11. Before you ship
 
 - **Update JSON** hosted and reachable over HTTPS; bump `latestVersionCode` with every release, after the Play rollout reaches everyone (or the dialog sends people to a Play page that still has the old version).
 - **Promo feed** hosted; icons at 192 to 512 px square. The Play listing's icon URL works.
 - **Play Console "What's new"** filled in for every release if the Play source is used, or the release-notes JSON updated.
 - **`keep.xml`** in place, or the licence list disappears from release builds.
 - **Play in-app updates and review** can only be tested from a Play track (internal testing is enough), with an account on that track and a higher versionCode live.
+- **Feedback and Play's Data safety form**: with `FeedbackSend.Email` or `GitHub` the user sends the message themselves, from their own app, after seeing it, so nothing is collected by the app. With `FeedbackSend.Webhook`, the app sends it to you: declare *App info and performance* (crash logs, diagnostics), *Device or other IDs* only if your `extras` include one, the user's email if the form asks for it, and *Photos* for screenshots, as collected, optional and for app functionality. Send your address a test mail from a release build before you ship.
 - **Dark mode**: with Compose, `SyncKitTheme()` sits inside the theme block, so it sees the dark colour scheme.
 
-## 11. The sample app
+## 12. The sample app
 
 `./gradlew :sample:installDebug` puts "Sample App" on the phone: a Material You app laid out the Now in Android way, with the wallpaper's colours on Android 12 and up (a branded teal on older phones), a top app bar, and bottom navigation between four tabs. It needs no server of its own: the update file and the release notes are sample text shipped in `sample/src/main/assets/` (the update file offers 1.2 to this 1.1 build, so the update dialog shows), the promo feed is the real Trilokia one with its icons shipped as assets (apps already installed on the phone are left out), and the "GitHub commits" switch on the What's new tab reads a public repo.
 
@@ -846,27 +943,29 @@ The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whethe
 | Home: Check Play for updates | `updates.play.checkNow`, reports the result in a toast |
 | Home: Prompt style | Dialog, bottom sheet or snackbar for the two prompts below |
 | Home: Update available | `UpdatePrompt` with the bundled update file, in the chosen style |
-| Home: Rate this app | `ReviewAsk`, always due here: our prompt (in the chosen style), then Play's sheet or the Play listing |
+| Home: Rate this app | `ReviewAsk`, always due here: our prompt (in the chosen style), then Play's sheet or the Play listing for 4–5 stars, the feedback form for 1–3 |
 | Home: This version's notes | `whatsNew.showDialog`, forced, so it shows every time |
+| Home: Send feedback | `FeedbackScreen` on a page of its own; mail goes to `feedback+sample@example.com` with the report attached |
+| Home: Crash the app | Throws; the next start shows `CrashReportPrompt`, and the report carries the stack trace and the logcat of the crash |
 | Home: Custom look | A switch between the kit's dialogs in a `PromptDefaults.style(…)` of the sample's own and every prompt drawn by the app through its `content` slot; an update-state card and a rating card built from the state holders |
-| Home: the View rows | `promos.openList`, `whatsNew.openList`, `OpenSource.open`: the plain-View screens in the app's colours |
+| Home: the View rows | `promos.openList`, `whatsNew.openList`, `OpenSource.open`, `feedback.open`: the plain-View screens in the app's colours |
 | More apps tab | `MoreAppsList`, every layout, with a switch to show or hide the apps the phone already has |
 | What's new tab | `WhatsNewList` on the bundled notes, or on a GitHub repo's commits |
 | Licences tab | `OpenSourceScreen`, every layout |
 
 The recordings at the top of this page are this app. The update dialog, the featured-app dialog and the automatic what's-new dialog appear on launch when they are due. Flip the phone's dark mode, or change the wallpaper, to see every screen follow: `SampleTheme` in the sample is the whole theme setup, `SyncKitTheme()` inside it is what carries the colours to the View screens.
 
-## 12. Build and test
+## 13. Build and test
 
 ```sh
-./gradlew :kit:testDebugUnitTest      # unit tests: real update JSON, real Play pages and GitHub answers, the review and what's-new rules
+./gradlew :kit:testDebugUnitTest      # unit tests: real update JSON, real Play pages and GitHub answers, the review and what's-new rules, the feedback report and scrubbing
 ./gradlew :kit-promo:testDebugUnitTest  # the promo rules on the real template feed and the sample's bundled copy
 ./gradlew :kit-oss:testDebugUnitTest  # the licence text reflow on a real aboutlibraries.json, the name order
 ./gradlew :sample:installDebug        # the sample app
 ./gradlew publishToMavenLocal         # the six library modules into ~/.m2
 ```
 
-Tag the repo (`v3.0.0`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
+Tag the repo (`v3.1.0`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
 
 ## License
 

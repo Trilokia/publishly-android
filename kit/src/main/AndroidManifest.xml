@@ -11,5 +11,25 @@
             android:name=".whatsnew.WhatsNewActivity"
             android:exported="false"
             android:label="@string/kit_whats_new" />
+
+        <!-- The feedback form for View apps (Feedback.open) -->
+        <activity
+            android:name=".feedback.FeedbackActivity"
+            android:exported="false"
+            android:label="@string/kit_feedback_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Shares the feedback report and screenshot with the mail app. Its own class, so it never
+             clashes with an app's androidx FileProvider; its own authority per app -->
+        <provider
+            android:name=".feedback.FeedbackFileProvider"
+            android:authorities="${applicationId}.publishly.feedback"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <!-- FileProvider.getUriForFile reads the paths from here, not from the class -->
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/kit_feedback_paths" />
+        </provider>
     </application>
 </manifest>

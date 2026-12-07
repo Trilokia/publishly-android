@@ -35,6 +35,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // The photo picker in FeedbackScreen (rememberLauncherForActivityResult)
+    implementation(libs.androidx.activity.compose)
 }
 
 publishing {
@@ -48,7 +50,7 @@ publishing {
             // screens built from POMs list the same name twice
             pom {
                 name.set("Publishly Kit Compose")
-                description.set("Jetpack Compose UI for Publishly Kit's update, review and what's-new prompts.")
+                description.set("Jetpack Compose UI for Publishly Kit's update, review, what's-new and feedback screens.")
                 url.set("https://github.com/Trilokia/publishly-android")
                 licenses {
                     license {
