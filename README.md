@@ -92,24 +92,24 @@ dependencyResolutionManagement {
 }
 ```
 
-In the app module (the latest release is `v3.2.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
+In the app module (the latest release is `v3.2.1`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
 
 ```kotlin
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit:v3.2.0")
-    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.2.0")         // Compose apps only
-    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.0")           // "More apps", View apps (AppPromos), see section 7
-    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.0")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.0")             // the open source licence list, View apps (OpenSource.open), see section 9
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.0")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
-    implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.0")           // promo code drops, View apps (Drops, DropCardView), see section 10
-    implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.0")   // code drops for Compose apps (DropCard, ...); brings kit-drops with it
+    implementation("com.github.Trilokia.publishly-android:kit:v3.2.1")
+    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.2.1")         // Compose apps only
+    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.1")           // "More apps", View apps (AppPromos), see section 7
+    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.1")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.1")             // the open source licence list, View apps (OpenSource.open), see section 9
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.1")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
+    implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.1")           // promo code drops, View apps (Drops, DropCardView), see section 10
+    implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.1")   // code drops for Compose apps (DropCard, ...); brings kit-drops with it
 }
 ```
 
 Take only what the app shows. A View app takes `kit`, plus `kit-promo`, `kit-oss` and `kit-drops` for those features; a Compose app takes `kit` and `kit-compose`, plus `kit-promo-compose`, `kit-oss-compose` and `kit-drops-compose`.
 
-Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.2.0`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss`, `kit-oss-compose`, `kit-drops` and `kit-drops-compose`.
+Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.2.1`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss`, `kit-oss-compose`, `kit-drops` and `kit-drops-compose`.
 
 `kit` declares the `INTERNET` permission and nothing else. `kit-drops` adds two more for its reminder ([section 10](#10-code-drops-drops)). Only `kit-promo` (also through `kit-promo-compose`) adds package visibility: a `<queries>` block for apps with a launcher icon. Android 11+ hides other apps unless asked, and "More apps" needs to know which of your apps are installed (to list them last, with Open) and to open them. That query also lets the app see most of the phone's other apps, so an app that promises to stay private shouldn't take `kit-promo` unless it shows "More apps". Nothing is read or sent either way, and nothing else needs adding to the manifest.
 
@@ -473,8 +473,8 @@ Cross-promotion without an ad network: a JSON file on your server lists your app
 It lives in its own modules, `kit-promo` (the feed, the View screen and dialog) and `kit-promo-compose` (the Compose row, list and dialog), with the same package names as before (`inc.trilokia.publishly.kit.promo`, `inc.trilokia.publishly.kit.compose`):
 
 ```kotlin
-implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.0")           // View apps
-implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.0")   // Compose apps (brings kit-promo with it)
+implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.1")           // View apps
+implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.1")   // Compose apps (brings kit-promo with it)
 ```
 
 **Package visibility.** `kit-promo` is the only module that adds a `<queries>` block to your merged manifest, for apps with a launcher icon (`MAIN` + `LAUNCHER`). Android 11+ hides other apps unless asked, and without it every one of your apps would look not installed: "Get" for an app the phone already has, and Open falling back to the Play page. That query lets the app see most of the phone's apps (nothing is read or sent; it is only what the app *can* see), which is why it isn't in `kit`. Opening a Play page needs no visibility. If you want the narrowest possible view, remove the kit's intent and name your own apps instead; the feed's other apps will then show as not installed:
@@ -656,8 +656,8 @@ plugins {
     id("com.mikepenz.aboutlibraries.plugin.android")
 }
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.0")           // View apps: OpenSource.open(context)
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.0")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.1")           // View apps: OpenSource.open(context)
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.1")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
 }
 ```
 
@@ -689,8 +689,8 @@ The plugin needs network on the build machine to fetch SPDX licence texts the fi
 It lives in its own modules, because the reminder needs the notification permission:
 
 ```kotlin
-implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.0")   // Compose apps (brings kit-drops with it)
-implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.0")           // View apps
+implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.1")   // Compose apps (brings kit-drops with it)
+implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.1")           // View apps
 ```
 
 ```kotlin
@@ -1163,7 +1163,7 @@ node --test drops-sheet/test/code.test.mjs   # the Google Sheet script, on a She
 ./gradlew publishToMavenLocal         # the eight library modules into ~/.m2
 ```
 
-Tag the repo (`v3.2.0`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
+Tag the repo (`v3.2.1`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
 
 ## License
 

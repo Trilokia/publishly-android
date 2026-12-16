@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- **Fixed: the steps in a crash report.** When an app crashed while the kit was saving the steps written with `feedback.log(...)`, the last steps could be listed twice, or be missing from the report after the crash. Since 3.1.0. Each step is now saved once, whichever thread gets there first. No other changes.
+
 ## 3.2.0
 
 Promo code drops, in two new modules. Nothing changes for an app that doesn't add them; the version is all a 3.1 app changes.
