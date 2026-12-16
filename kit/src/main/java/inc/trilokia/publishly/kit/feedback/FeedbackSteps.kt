@@ -14,11 +14,18 @@ import java.util.concurrent.Executors
  */
 class FeedbackSteps internal constructor(private val file: File, private val max: Int) {
     private val lines = ArrayDeque<String>()
+    /** Steps the file doesn't have yet. Guarded by [lines], like the steps themselves. */
+    private val unsaved = ArrayDeque<String>()
+
+    // Only one thread at a time works on the file: the writer, or the one that crashed.
+    // Taken before [lines], never after it
+    private val fileLock = Any()
+    private var loaded = false
     private var fileLines = 0
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "PublishlyKit.Feedback").apply { isDaemon = true } }
 
     init {
-        writer.execute { load() }
+        writer.execute { synchronized(fileLock) { load() } }
     }
 
     /** Adds one step, stamped with the time. Newlines become spaces; very long text is cut. */
@@ -27,8 +34,9 @@ class FeedbackSteps internal constructor(private val file: File, private val max
         synchronized(lines) {
             lines.addLast(line)
             while (lines.size > max) lines.removeFirst()
+            unsaved.addLast(line)
         }
-        writer.execute { append(line) }
+        writer.execute { save() }
     }
 
     /** The steps, oldest first. */
@@ -36,31 +44,45 @@ class FeedbackSteps internal constructor(private val file: File, private val max
 
     /** Writes everything now, on the calling thread: the crash handler's last act. */
     internal fun flushNow() {
-        runCatching { write(snapshot()) }
+        synchronized(fileLock) {
+            load()
+            runCatching { writeAll() }
+        }
     }
 
+    /** Reads what the last run left, once, whoever comes first. */
     private fun load() {
+        if (loaded) return
+        loaded = true
         val old = runCatching { if (file.exists()) file.readLines() else emptyList() }.getOrDefault(emptyList())
+        fileLines = old.size
         synchronized(lines) {
             // Steps added before the file was read come after the old ones
             val added = lines.toList()
             lines.clear()
             (old + added).takeLast(max).forEach { lines.addLast(it) }
         }
-        // The file gets the old ones only; the appends already queued add the new ones
-        runCatching { write(old.takeLast(max)) }
     }
 
-    private fun append(line: String) {
-        runCatching {
-            file.parentFile?.mkdirs()
-            file.appendText(line + "\n")
-            fileLines++
-            if (fileLines > max * 2) write(snapshot())
+    private fun save() {
+        synchronized(fileLock) {
+            val new = synchronized(lines) { unsaved.toList().also { unsaved.clear() } }
+            // Empty when a crash, or the step before, has written it already
+            if (new.isEmpty()) return
+            runCatching {
+                file.parentFile?.mkdirs()
+                file.appendText(new.joinToString("\n", postfix = "\n"))
+                fileLines += new.size
+                if (fileLines > max * 2) writeAll()
+            }
         }
     }
 
-    private fun write(all: List<String>) {
+    private fun writeAll() {
+        val all = synchronized(lines) {
+            unsaved.clear()
+            lines.toList()
+        }
         file.parentFile?.mkdirs()
         file.writeText(if (all.isEmpty()) "" else all.joinToString("\n", postfix = "\n"))
         fileLines = all.size

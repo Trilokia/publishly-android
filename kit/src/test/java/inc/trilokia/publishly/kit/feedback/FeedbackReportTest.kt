@@ -142,4 +142,20 @@ class FeedbackReportTest {
         assertEquals(listOf("4", "5", "6"), again.snapshot().map { it.substringAfterLast(' ') })
         assertFalse(file.readText().isBlank())
     }
+
+    @Test
+    fun `a crash writes each step once, whatever the writer is doing`() {
+        repeat(300) { round ->
+            val file = File(tmp.root, "steps$round.log")
+            file.writeText("12-07 14:02:11 step 0\n")
+            val steps = FeedbackSteps(file, max = 10)
+            (1..5).forEach { steps.add("step $it", 0) }
+            steps.flushNow()
+            // Never empty or half written either, so it can be read at once
+            assertEquals((0..5).map { "step $it" }, file.readLines().map { it.drop(15) })
+            steps.add("step 6", 0)
+            steps.flushNow()
+            assertEquals((0..6).map { "step $it" }, file.readLines().map { it.drop(15) })
+        }
+    }
 }
