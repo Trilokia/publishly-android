@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The reminder at the start of a drop, only for someone who taps the bell: Android 13+ asks the user
+         then, not before. An app that removes it (tools:node="remove") gets no bell. This and the next one
+         are why the drops are a module of their own -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Android forgets alarms when the phone restarts; the reminders are set again then -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Only apps that open tg: links (Telegram), so the reminder's button can open Telegram and not the
+         browser. The other apps of the phone stay out of sight -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="tg" />
+        </intent>
+    </queries>
+
+    <application>
+        <receiver
+            android:name=".DropReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

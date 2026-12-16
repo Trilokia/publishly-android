@@ -6,8 +6,8 @@
 
 <p align="center">
   <strong>The in-app side of <a href="https://github.com/Trilokia/publishly">Publishly</a>, for Android.</strong><br>
-  In-app updates, a review prompt that asks you first, feedback with bug reports (device details, logs, the last crash), your other apps from a JSON feed, a What's new screen and an open source licence list, in one theme.<br>
-  Plain Kotlin at the core for View apps, a Compose module for new ones. No ad SDK, no analytics, no permissions beyond <code>INTERNET</code>, and no view of the phone's other apps unless you add "More apps".
+  In-app updates, a review prompt that asks you first, feedback with bug reports (device details, logs, the last crash), your other apps from a JSON feed, a What's new screen, an open source licence list and promo code drops, in one theme.<br>
+  Plain Kotlin at the core for View apps, a Compose module for new ones. No ad SDK, no analytics, no permissions beyond <code>INTERNET</code> unless you add code drops, and no view of the phone's other apps unless you add "More apps".
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   &nbsp;·&nbsp;
   <a href="#2-quick-start-a-compose-app">Quick start</a>
   &nbsp;·&nbsp;
-  <a href="#12-the-sample-app">Sample app</a>
+  <a href="#13-the-sample-app">Sample app</a>
   &nbsp;·&nbsp;
   <a href="https://publishly.trilokiainc.com">Publishly</a>
   &nbsp;·&nbsp;
@@ -45,7 +45,7 @@
 </tr>
 </table>
 
-Recorded from the sample app in [`sample/`](sample) (section 12) on an API 33 emulator; the colours are the emulator's wallpaper, through Material You. Stills of every screen are in [docs/screenshots](docs/screenshots). Each section below has the flow it follows and the same recording.
+Recorded from the sample app in [`sample/`](sample) (section 13) on an API 33 emulator; the colours are the emulator's wallpaper, through Material You. Stills of every screen are in [docs/screenshots](docs/screenshots). Each section below has the flow it follows and the same recording.
 
 | Module | What's in it |
 | --- | --- |
@@ -55,6 +55,8 @@ Recorded from the sample app in [`sample/`](sample) (section 12) on an API 33 em
 | `kit-promo-compose` | `MoreAppsRow()`, `MoreAppsList()`, `FeaturedPromoDialog()`, `rememberFeaturedPromoState()`, `PromoIcon()`. Depends on `kit-promo` and `kit-compose`. |
 | `kit-oss` | The open source licence list for View apps: `OpenSource` (the data, `open()`) and `OpenSourceActivity`, on [AboutLibraries](https://github.com/mikepenz/AboutLibraries) core. Separate, so an app with its own licence screen doesn't carry it, and with no Compose in it, so a View app's licence list doesn't name Compose. Depends on `kit`. |
 | `kit-oss-compose` | `OpenSourceScreen()`, the licence list for Compose apps (list, compact, cards, by licence). Depends on `kit-oss`. |
+| `kit-drops` | Promo code drops for View apps: `Drops` (the file, the reminder, claiming a code), `DropCardView`, `DropLinks`. Separate, because the reminder adds the notification and boot permissions. Depends on `kit`. |
+| `kit-drops-compose` | `DropCard()`, `DropChip()`, `DropSheet()`, `DropSettings()`. Depends on `kit-drops`. |
 | `sample` | "Sample App": a Material You app with every feature behind a button, sample update and release-notes text, the real Trilokia promo feed. |
 
 Kotlin, minSdk 24, built with AGP 9.0.1 / compileSdk 36.
@@ -70,10 +72,11 @@ Kotlin, minSdk 24, built with AGP 9.0.1 / compileSdk 36.
 7. [Your own apps' promo](#7-your-own-apps-promo-apppromos)
 8. [What's new](#8-whats-new-whatsnew)
 9. [Open source licences](#9-open-source-licences)
-10. [Theme](#10-theme-one-look-for-every-element-kittheme), [customising each element](#customise-each-element), [drawing the prompts yourself](#draw-the-prompts-yourself), [changing the words](#change-the-words)
-11. [Before you ship](#11-before-you-ship)
-12. [The sample app](#12-the-sample-app)
-13. [Build and test](#13-build-and-test)
+10. [Code drops](#10-code-drops-drops)
+11. [Theme](#11-theme-one-look-for-every-element-kittheme), [customising each element](#customise-each-element), [drawing the prompts yourself](#draw-the-prompts-yourself), [changing the words](#change-the-words)
+12. [Before you ship](#12-before-you-ship)
+13. [The sample app](#13-the-sample-app)
+14. [Build and test](#14-build-and-test)
 
 ## 1. Add it
 
@@ -89,24 +92,26 @@ dependencyResolutionManagement {
 }
 ```
 
-In the app module (the latest release is `v3.1.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
+In the app module (the latest release is `v3.2.0`; [CHANGELOG.md](CHANGELOG.md) lists what changed, and the one Gradle line 3.0 asks of an app that shows "More apps"):
 
 ```kotlin
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit:v3.1.0")
-    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.1.0")         // Compose apps only
-    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.1.0")           // "More apps", View apps (AppPromos), see section 7
-    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.1.0")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.1.0")             // the open source licence list, View apps (OpenSource.open), see section 9
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.1.0")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
+    implementation("com.github.Trilokia.publishly-android:kit:v3.2.0")
+    implementation("com.github.Trilokia.publishly-android:kit-compose:v3.2.0")         // Compose apps only
+    implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.0")           // "More apps", View apps (AppPromos), see section 7
+    implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.0")   // "More apps" for Compose apps (MoreAppsRow, ...); brings kit-promo with it
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.0")             // the open source licence list, View apps (OpenSource.open), see section 9
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.0")     // the licence list for Compose apps (OpenSourceScreen); brings kit-oss with it
+    implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.0")           // promo code drops, View apps (Drops, DropCardView), see section 10
+    implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.0")   // code drops for Compose apps (DropCard, ...); brings kit-drops with it
 }
 ```
 
-Take only what the app shows. A View app takes `kit`, plus `kit-promo` and `kit-oss` for those features; a Compose app takes `kit` and `kit-compose`, plus `kit-promo-compose` and `kit-oss-compose`.
+Take only what the app shows. A View app takes `kit`, plus `kit-promo`, `kit-oss` and `kit-drops` for those features; a Compose app takes `kit` and `kit-compose`, plus `kit-promo-compose`, `kit-oss-compose` and `kit-drops-compose`.
 
-Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.1.0`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss` and `kit-oss-compose`.
+Working on the library itself: `./gradlew publishToMavenLocal`, then `mavenLocal()` in the repositories and `inc.trilokia:kit:3.2.0`, and the same for `kit-compose`, `kit-promo`, `kit-promo-compose`, `kit-oss`, `kit-oss-compose`, `kit-drops` and `kit-drops-compose`.
 
-`kit` declares the `INTERNET` permission and nothing else. Only `kit-promo` (also through `kit-promo-compose`) adds package visibility: a `<queries>` block for apps with a launcher icon. Android 11+ hides other apps unless asked, and "More apps" needs to know which of your apps are installed (to list them last, with Open) and to open them. That query also lets the app see most of the phone's other apps, so an app that promises to stay private shouldn't take `kit-promo` unless it shows "More apps". Nothing is read or sent either way, and nothing else needs adding to the manifest.
+`kit` declares the `INTERNET` permission and nothing else. `kit-drops` adds two more for its reminder ([section 10](#10-code-drops-drops)). Only `kit-promo` (also through `kit-promo-compose`) adds package visibility: a `<queries>` block for apps with a launcher icon. Android 11+ hides other apps unless asked, and "More apps" needs to know which of your apps are installed (to list them last, with Open) and to open them. That query also lets the app see most of the phone's other apps, so an app that promises to stay private shouldn't take `kit-promo` unless it shows "More apps". Nothing is read or sent either way, and nothing else needs adding to the manifest.
 
 ### An app without the INTERNET permission
 
@@ -169,7 +174,7 @@ class MainActivity : ComponentActivity() {
 
 ## 3. Quick start: a View app
 
-The same features without Compose. Every screen has a plain-View version that takes the app's colours (see [Theme](#10-theme-one-look-for-every-element-kittheme)). The promo lines need `kit-promo`, the licence screen `kit-oss`.
+The same features without Compose. Every screen has a plain-View version that takes the app's colours (see [Theme](#11-theme-one-look-for-every-element-kittheme)). The promo lines need `kit-promo`, the licence screen `kit-oss`.
 
 ```kotlin
 class MainActivity : AppCompatActivity() {   // ComponentActivity or AppCompatActivity, for Play updates
@@ -468,8 +473,8 @@ Cross-promotion without an ad network: a JSON file on your server lists your app
 It lives in its own modules, `kit-promo` (the feed, the View screen and dialog) and `kit-promo-compose` (the Compose row, list and dialog), with the same package names as before (`inc.trilokia.publishly.kit.promo`, `inc.trilokia.publishly.kit.compose`):
 
 ```kotlin
-implementation("com.github.Trilokia.publishly-android:kit-promo:v3.1.0")           // View apps
-implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.1.0")   // Compose apps (brings kit-promo with it)
+implementation("com.github.Trilokia.publishly-android:kit-promo:v3.2.0")           // View apps
+implementation("com.github.Trilokia.publishly-android:kit-promo-compose:v3.2.0")   // Compose apps (brings kit-promo with it)
 ```
 
 **Package visibility.** `kit-promo` is the only module that adds a `<queries>` block to your merged manifest, for apps with a launcher icon (`MAIN` + `LAUNCHER`). Android 11+ hides other apps unless asked, and without it every one of your apps would look not installed: "Get" for an app the phone already has, and Open falling back to the Play page. That query lets the app see most of the phone's apps (nothing is read or sent; it is only what the app *can* see), which is why it isn't in `kit`. Opening a Play page needs no visibility. If you want the narrowest possible view, remove the kit's intent and name your own apps instead; the feed's other apps will then show as not installed:
@@ -651,8 +656,8 @@ plugins {
     id("com.mikepenz.aboutlibraries.plugin.android")
 }
 dependencies {
-    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.1.0")           // View apps: OpenSource.open(context)
-    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.1.0")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
+    implementation("com.github.Trilokia.publishly-android:kit-oss:v3.2.0")           // View apps: OpenSource.open(context)
+    implementation("com.github.Trilokia.publishly-android:kit-oss-compose:v3.2.0")   // Compose apps: OpenSourceScreen() (brings kit-oss with it)
 }
 ```
 
@@ -675,7 +680,142 @@ The plugin needs network on the build machine to fetch SPDX licence texts the fi
 
 <br clear="right">
 
-## 10. Theme: one look for every element (`KitTheme`)
+## 10. Code drops (`Drops`)
+
+<img src="docs/screenshots/drops-live.png" width="200" align="right" alt="A live code drop: the card with 12 of 50 codes left and a Claim button, the Live timer in the top bar">
+
+"50 free Pro codes on Sunday at 7:30 pm, first come, first served." One small public file says when. The app shows a card with a countdown, reminds whoever asked, and takes people to their code: on Telegram, Discord or any web page, or right inside the app.
+
+It lives in its own modules, because the reminder needs the notification permission:
+
+```kotlin
+implementation("com.github.Trilokia.publishly-android:kit-drops-compose:v3.2.0")   // Compose apps (brings kit-drops with it)
+implementation("com.github.Trilokia.publishly-android:kit-drops:v3.2.0")           // View apps
+```
+
+```kotlin
+val drops = Drops(context, url = "https://example.com/drops.json", enabled = { !isPro })   // once, best in your Application
+
+DropCard(drops)                                         // Compose: all you need
+findViewById<DropCardView>(R.id.drop_card).drops = drops // View: the same card
+```
+
+The card draws nothing while there is no drop.
+
+### The file
+
+Put `drops.json` on any website:
+
+```json
+{ "community": "https://discord.gg/x",
+  "drops": [ { "id": "winter", "title": "Winter codes", "start": "2026-12-20T14:00:00Z", "end": "2026-12-21T14:00:00Z",
+               "join": "https://discord.gg/x", "claim": "https://discord.gg/x", "total": 50, "left": 12 } ] }
+```
+
+| Field | Needed | What it does |
+| --- | --- | --- |
+| `id` | yes | Any name. It remembers "hide", the reminder and the code, so each drop needs a new one. |
+| `title` | yes | The name on the card. |
+| `start` | yes | A time in UTC. The phone works out coming, live and over by itself. |
+| `end` | | When it is over. |
+| `startBy` | | The drop comes at a random time between `start` and this: the card says "Any minute now". |
+| `join` | | Where people should join before the start. Adds a Join button and a first step. |
+| `claim` | one of the two | Where to claim a code: any https link. The button names Telegram, Discord, WhatsApp and Reddit, and the website's address otherwise. |
+| `codes` | one of the two | The address that gives one code per phone, so people claim inside the app ([below](#where-the-codes-come-from)). |
+| `total`, `left` | | "12 of 50 codes left". Set `left` to 0 when they are gone: the card says so until `end`, or for 12 hours without one. With `codes` the address counts them itself. |
+| `community` | | For the whole file: your normal group or channel, see `communityLink()`. |
+
+A drop can be announced before its `claim` link exists. Once its time comes the card says "Starting…", not "Live", until you add the link. If nothing comes within an hour, the card goes away.
+
+One drop shows at a time:
+
+```mermaid
+flowchart TD
+    file[drops.json, read again only while on screen] --> who{enabled, and alerts on?}
+    who -- no --> nothing([Nothing: no card, no fetch, no reminder])
+    who -- yes --> mine{A code not redeemed yet?}
+    mine -- yes --> code([Your code is ready])
+    mine -- no --> live{A drop with codes left now?}
+    live -- yes --> claim([Claim, or Get code])
+    live -- no --> soon{One coming within 7 days?}
+    soon -- yes --> count([Countdown, bell, Join])
+    soon -- no --> gone{One just claimed?}
+    gone -- yes --> all([All claimed])
+    gone -- no --> nothing
+```
+
+The file is read every 5 minutes, every 2 while a drop is live and every minute when its start is due. The last good file is kept, so the card works offline, and a broken file changes nothing but a line in the log.
+
+No file? Return the same JSON text from Remote Config or your own server:
+
+```kotlin
+Drops(context, source = { remoteConfig.getString("drops") })
+```
+
+### More parts, if you want them
+
+```kotlin
+// Compose
+TopAppBar(title = { … }, actions = { DropChip(drops) })   // a small timer while a drop is coming or live
+DropSheet(drops)                                          // the steps, by itself, once per live drop
+DropSettings(drops)                                       // "Code drop alerts" on or off, and "I have a code"
+drops.communityLink()                                     // for your Community button, see below
+
+// View
+drops.showSheet(activity)                                 // the steps; a tap on the card does this
+drops.showSheetIfDue(activity)                            // by itself, once per live drop; call it at a quiet moment
+drops.alertsOn = false                                    // for a switch of your own
+drops.openRedeem(activity)                                // "I have a code": Google Play's redeem page
+```
+
+- **`communityLink()`** is where people should go right now: the drop's `join` while one is shown, its `claim` while it is live, and your `community` otherwise. Open it with `DropLinks.open(context, link)`, which prefers the Telegram, Discord, WhatsApp or Reddit app to the browser.
+- **Back from Google Play:** `Drops(…, onBackFromPlay = { billing.refresh() })` runs when the user returns from the redeem page, so you can ask Play again whether Pro is owned.
+- **The bell** gives one notification at the start, only to someone who tapped it. Android's permission question comes then, not before. It needs no exact-alarm permission: the alarm is set so that Android's own delay ends at the start. It survives a restart and an app update, and follows a drop that moves once the app has read the new file. On a phone that is fast asleep the last minutes can slip.
+- **"Hide this drop"** is in the sheet. With a code in it, the kit asks first.
+- **Your own look:** `style = DropDefaults.style(…)` for colours, shapes and type, or a `content` lambda to draw a part yourself: `DropCard(drops) { part -> MyCard(part.text.title, part.text.line, part.text.button, onClick = part::press) }`. View apps extend `DropView` and take the words from `DropText`. The [strings](#change-the-words) are yours too, for example `kit_drops_step_redeem`.
+
+### Where the codes come from
+
+Google Play promo codes work once each. Play Console gives them to you as a CSV, at most **500 per app every quarter, for a paid app and its one-time products together**. Never put them in the app or in `drops.json`. Anyone can read both, and the codes would be gone in minutes. Pick one of these:
+
+| | How | Good for |
+| --- | --- | --- |
+| **A Google Sheet**, `codes` | Our [ready script](drops-sheet) gives each phone the next free code, inside the app. Free, no server. [Setup guide](drops-sheet/README.md). | Small drops |
+| **Your own bot or server**, `claim` | A Telegram or Discord bot, or a page with a sign-in, gives out the codes. `claim` is the link to it. | A community, a big rush, valuable codes |
+| **By hand**, `claim` | `claim` opens a form, for example a Google Form, and you send the codes yourself. | 5 to 20 codes |
+
+With `codes`, the code stays on the phone, with Copy and "Redeem on Google Play", until the user hides the drop. A lost connection loses nothing: the same phone gets the same code again.
+
+**What a Sheet can't do:** reinstalling the app, or a script, can take a second code, and Google runs at most 30 requests at once per account. The kit asks again by itself a few times, then shows "Try again". For a big rush or valuable codes, use a bot or a sign-in.
+
+One code shared by everyone isn't supported: Google has those only for subscriptions, and they don't work on Play's redeem page.
+
+### Permissions and privacy
+
+`kit-drops` adds `POST_NOTIFICATIONS` (asked only when someone taps the bell) and `RECEIVE_BOOT_COMPLETED` (to set reminders again after a restart). It also adds a `<queries>` entry for apps that open `tg:` links, so a reminder can open Telegram directly. To go without the bell, take the permission out and everything else still works:
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+```
+
+Reading the file sends nothing about the user. Claiming through `codes` sends the drop's id and a random number the app made for itself, so the same phone gets the same code. In Play's Data safety form, that number comes under *Device or other IDs*: collected, optional, for app functionality. An app that only uses `claim` links has nothing to add.
+
+Play doesn't allow rewards for ratings, reviews or installs. The kit's texts never mention them; keep yours the same.
+
+### Try every state
+
+In a debug build, `drops.sample = DropSample.LIVE` shows a made-up drop in your own app: in days, in two minutes, any minute, starting, live by link or in the app, busy, last code gone, all claimed. `null` goes back to your file. The sample app has a screen with all of them.
+
+<p>
+<img src="docs/screenshots/drops-coming.png" width="160" alt="Coming: the countdown, the bell and Join">
+<img src="docs/screenshots/drops-sheet.png" width="160" alt="The sheet with three steps and Claim on Telegram">
+<img src="docs/screenshots/drops-code.png" width="160" alt="A code claimed in the app, with Copy and Redeem on Google Play">
+<img src="docs/screenshots/drops-dark.png" width="160" alt="The same in dark mode">
+</p>
+
+<br clear="right">
+
+## 11. Theme: one look for every element (`KitTheme`)
 
 <img src="docs/gif/theme-light-dark.gif" width="200" align="right" alt="Light and dark mode">
 
@@ -920,10 +1060,64 @@ The strings, and where each one shows (the review prompt's labels also reach you
 | `kit_open_source` | Open source licences | Licence screen (`kit-oss`) |
 | `kit_open_source_empty` | No licence list in this build. | Licence screen (`kit-oss`) |
 | `kit_licence_unknown` | Other licences | Licence screen, By licence (`kit-oss-compose`) |
+| `kit_drops_starts_in` | Starts in %1$s | Card and sheet (`kit-drops`) |
+| `kit_drops_days_hours` | %1$dd %2$dh | Card and sheet (`kit-drops`) |
+| `kit_drops_any_minute` | Any minute now | Card and sheet (`kit-drops`) |
+| `kit_drops_any_minute_short` | Any minute | Top-bar timer (`kit-drops`) |
+| `kit_drops_starting` | Starting… | Card and sheet (`kit-drops`) |
+| `kit_drops_left_of` | %1$d of %2$d codes left | Card and sheet (`kit-drops`) |
+| `kit_drops_left` | Codes left: %1$d | Card and sheet (`kit-drops`) |
+| `kit_drops_ends_in` | Ends in %1$s | Card and sheet (`kit-drops`) |
+| `kit_drops_live_now` | Live now | Card and sheet (`kit-drops`) |
+| `kit_drops_live` | Live | Top-bar timer (`kit-drops`) |
+| `kit_drops_claimed` | All claimed. Next one soon | Card and sheet (`kit-drops`) |
+| `kit_drops_code_ready` | Your code is ready | Card and sheet (`kit-drops`) |
+| `kit_drops_over` | This drop is over | A short message (`kit-drops`) |
+| `kit_drops_join` | Join | Card button (`kit-drops`) |
+| `kit_drops_claim` | Claim | Card button (`kit-drops`) |
+| `kit_drops_get_code` | Get code | Card button (`kit-drops`) |
+| `kit_drops_my_code` | My code | Card button (`kit-drops`) |
+| `kit_drops_join_on` | Join on %1$s | Sheet button (`kit-drops`) |
+| `kit_drops_claim_on` | Claim on %1$s | Sheet button (`kit-drops`) |
+| `kit_drops_get_my_code` | Get my code | Sheet button (`kit-drops`) |
+| `kit_drops_getting_code` | Getting your code… | Sheet button (`kit-drops`) |
+| `kit_drops_try_again` | Try again | Sheet button (`kit-drops`) |
+| `kit_drops_failed` | Couldn’t get your code. Many people may be asking at once. | Sheet (`kit-drops`) |
+| `kit_drops_redeem` | Redeem on Google Play | Sheet button (`kit-drops`) |
+| `kit_drops_step_join` | Join us on %1$s | Sheet (`kit-drops`) |
+| `kit_drops_step_claim_there` | Claim your code there | Sheet (`kit-drops`) |
+| `kit_drops_step_claim_on` | Claim your code on %1$s | Sheet (`kit-drops`) |
+| `kit_drops_step_claim_at_start` | Claim your code when it starts | Sheet (`kit-drops`) |
+| `kit_drops_step_come_back` | Come back at the start and get your code here | Sheet (`kit-drops`) |
+| `kit_drops_step_get` | Tap Get my code | Sheet (`kit-drops`) |
+| `kit_drops_step_redeem` | Redeem it on Google Play | Sheet (`kit-drops`) |
+| `kit_drops_step_yours` | This code is yours, and it stays here | Sheet (`kit-drops`) |
+| `kit_drops_step_filled_in` | Tap Redeem, the code is filled in | Sheet (`kit-drops`) |
+| `kit_drops_code_label` | Your code | Sheet (`kit-drops`) |
+| `kit_drops_copy` | Copy | Sheet (`kit-drops`) |
+| `kit_drops_copied` | Code copied | A short message (`kit-drops`) |
+| `kit_drops_hide` | Hide this drop | Sheet (`kit-drops`) |
+| `kit_drops_hide_code_title` | Hide this drop and its code? | Asking before a code is hidden (`kit-drops`) |
+| `kit_drops_hide_code` | Redeem the code or copy it first. It won’t be shown here again. | Asking before a code is hidden (`kit-drops`) |
+| `kit_drops_hide_yes` | Hide | Asking before a code is hidden (`kit-drops`) |
+| `kit_drops_cancel` | Cancel | Asking before a code is hidden (`kit-drops`) |
+| `kit_drops_turn_off` | Turn off alerts | Sheet (`kit-drops`) |
+| `kit_drops_alerts_off` | Code drop alerts are off | A short message (`kit-drops`) |
+| `kit_drops_alerts` | Code drop alerts | Settings rows, notification channel (`kit-drops`) |
+| `kit_drops_alerts_help` | When free codes are coming, and the reminders you asked for | Settings rows, notification channel (`kit-drops`) |
+| `kit_drops_have_code` | I have a code | Settings rows (`kit-drops`) |
+| `kit_drops_have_code_help` | Redeem it on Google Play | Settings rows (`kit-drops`) |
+| `kit_drops_remind` | Remind me at the start | The bell, for TalkBack (`kit-drops`) |
+| `kit_drops_remind_on` | Reminder is on | The bell, for TalkBack (`kit-drops`) |
+| `kit_drops_reminder_on` | We’ll remind you: %1$s | A short message (`kit-drops`) |
+| `kit_drops_reminder_off` | Reminder off | A short message (`kit-drops`) |
+| `kit_drops_notice_now` | Starting now. First come, first served. | The reminder (`kit-drops`) |
+| `kit_drops_notice_any_minute` | It can start any minute, until %1$s. First come, first served. | The reminder (`kit-drops`) |
+| `kit_drops_open_place` | Open %1$s | The reminder (`kit-drops`) |
 
 The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whether or not the app takes `kit-promo`. A language the kit doesn't ship falls back to English; add a `values-xx/strings.xml` with the same names to your app and the kit speaks it.
 
-## 11. Before you ship
+## 12. Before you ship
 
 - **Update JSON** hosted and reachable over HTTPS; bump `latestVersionCode` with every release, after the Play rollout reaches everyone (or the dialog sends people to a Play page that still has the old version).
 - **Promo feed** hosted; icons at 192 to 512 px square. The Play listing's icon URL works.
@@ -931,9 +1125,10 @@ The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whethe
 - **`keep.xml`** in place, or the licence list disappears from release builds.
 - **Play in-app updates and review** can only be tested from a Play track (internal testing is enough), with an account on that track and a higher versionCode live.
 - **Feedback and Play's Data safety form**: with `FeedbackSend.Email` or `GitHub` the user sends the message themselves, from their own app, after seeing it, so nothing is collected by the app. With `FeedbackSend.Webhook`, the app sends it to you: declare *App info and performance* (crash logs, diagnostics), *Device or other IDs* only if your `extras` include one, the user's email if the form asks for it, and *Photos* for screenshots, as collected, optional and for app functionality. Send your address a test mail from a release build before you ship.
+- **Code drops**: look at every state with `drops.sample`, try a reminder on a real phone, and with a Google Sheet run its [live check](drops-sheet/README.md#6-try-it-before-the-day). With `codes`, declare the random number in the Data safety form ([section 10](#permissions-and-privacy)).
 - **Dark mode**: with Compose, `SyncKitTheme()` sits inside the theme block, so it sees the dark colour scheme.
 
-## 12. The sample app
+## 13. The sample app
 
 `./gradlew :sample:installDebug` puts "Sample App" on the phone: a Material You app laid out the Now in Android way, with the wallpaper's colours on Android 12 and up (a branded teal on older phones), a top app bar, and bottom navigation between four tabs. It needs no server of its own: the update file and the release notes are sample text shipped in `sample/src/main/assets/` (the update file offers 1.2 to this 1.1 build, so the update dialog shows), the promo feed is the real Trilokia one with its icons shipped as assets (apps already installed on the phone are left out), and the "GitHub commits" switch on the What's new tab reads a public repo.
 
@@ -945,6 +1140,7 @@ The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whethe
 | Home: Update available | `UpdatePrompt` with the bundled update file, in the chosen style |
 | Home: Rate this app | `ReviewAsk`, always due here: our prompt (in the chosen style), then Play's sheet or the Play listing for 4–5 stars, the feedback form for 1–3 |
 | Home: This version's notes | `whatsNew.showDialog`, forced, so it shows every time |
+| Home: Code drops | Every state of a drop (debug builds): `DropChip`, `DropCard`, `DropCardView`, a card drawn by the app, `DropSettings`, `communityLink()`, and the sheet once per live drop |
 | Home: Send feedback | `FeedbackScreen` on a page of its own; mail goes to `feedback+sample@example.com` with the report attached |
 | Home: Crash the app | Throws; the next start shows `CrashReportPrompt`, and the report carries the stack trace and the logcat of the crash |
 | Home: Custom look | A switch between the kit's dialogs in a `PromptDefaults.style(…)` of the sample's own and every prompt drawn by the app through its `content` slot; an update-state card and a rating card built from the state holders |
@@ -955,17 +1151,19 @@ The promo strings stay in `kit`, so overrides and `R.string.kit_get` work whethe
 
 The recordings at the top of this page are this app. The update dialog, the featured-app dialog and the automatic what's-new dialog appear on launch when they are due. Flip the phone's dark mode, or change the wallpaper, to see every screen follow: `SampleTheme` in the sample is the whole theme setup, `SyncKitTheme()` inside it is what carries the colours to the View screens.
 
-## 13. Build and test
+## 14. Build and test
 
 ```sh
 ./gradlew :kit:testDebugUnitTest      # unit tests: real update JSON, real Play pages and GitHub answers, the review and what's-new rules, the feedback report and scrubbing
 ./gradlew :kit-promo:testDebugUnitTest  # the promo rules on the real template feed and the sample's bundled copy
 ./gradlew :kit-oss:testDebugUnitTest  # the licence text reflow on a real aboutlibraries.json, the name order
+./gradlew :kit-drops:testDebugUnitTest  # the drop rules on real files, claiming a code over HTTP, the links
+node --test drops-sheet/test/code.test.mjs   # the Google Sheet script, on a Sheet in memory
 ./gradlew :sample:installDebug        # the sample app
-./gradlew publishToMavenLocal         # the six library modules into ~/.m2
+./gradlew publishToMavenLocal         # the eight library modules into ~/.m2
 ```
 
-Tag the repo (`v3.1.0`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
+Tag the repo (`v3.2.0`, matching `version` in the root `build.gradle.kts`) to publish a release through JitPack; [jitpack.yml](jitpack.yml) builds it with JDK 17.
 
 ## License
 

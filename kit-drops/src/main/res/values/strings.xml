@@ -1,0 +1,63 @@
+<resources>
+    <!-- Promo code drops (Drops): the card, the top-bar timer, the sheet, the settings rows and the reminder.
+         None of them ties a code to a rating, a review or an install, which Play doesn't allow -->
+    <string name="kit_drops_starts_in">Starts in %1$s</string>
+    <!-- A countdown from a day on: days and hours -->
+    <string name="kit_drops_days_hours">%1$dd %2$dh</string>
+    <string name="kit_drops_any_minute">Any minute now</string>
+    <string name="kit_drops_any_minute_short">Any minute</string>
+    <string name="kit_drops_starting">Starting…</string>
+    <string name="kit_drops_left_of">%1$d of %2$d codes left</string>
+    <string name="kit_drops_left">Codes left: %1$d</string>
+    <string name="kit_drops_ends_in">Ends in %1$s</string>
+    <string name="kit_drops_live_now">Live now</string>
+    <string name="kit_drops_live">Live</string>
+    <string name="kit_drops_claimed">All claimed. Next one soon</string>
+    <string name="kit_drops_code_ready">Your code is ready</string>
+    <string name="kit_drops_over">This drop is over</string>
+    <!-- The card's button -->
+    <string name="kit_drops_join">Join</string>
+    <string name="kit_drops_claim">Claim</string>
+    <string name="kit_drops_get_code">Get code</string>
+    <string name="kit_drops_my_code">My code</string>
+    <!-- The sheet. %1$s is Telegram, Discord, WhatsApp, Reddit or a website's address -->
+    <string name="kit_drops_join_on">Join on %1$s</string>
+    <string name="kit_drops_claim_on">Claim on %1$s</string>
+    <string name="kit_drops_get_my_code">Get my code</string>
+    <string name="kit_drops_getting_code">Getting your code…</string>
+    <string name="kit_drops_try_again">Try again</string>
+    <string name="kit_drops_failed">Couldn’t get your code. Many people may be asking at once.</string>
+    <string name="kit_drops_redeem">Redeem on Google Play</string>
+    <string name="kit_drops_step_join">Join us on %1$s</string>
+    <string name="kit_drops_step_claim_there">Claim your code there</string>
+    <string name="kit_drops_step_claim_on">Claim your code on %1$s</string>
+    <string name="kit_drops_step_claim_at_start">Claim your code when it starts</string>
+    <string name="kit_drops_step_come_back">Come back at the start and get your code here</string>
+    <string name="kit_drops_step_get">Tap Get my code</string>
+    <string name="kit_drops_step_redeem">Redeem it on Google Play</string>
+    <string name="kit_drops_step_yours">This code is yours, and it stays here</string>
+    <string name="kit_drops_step_filled_in">Tap Redeem, the code is filled in</string>
+    <string name="kit_drops_code_label">Your code</string>
+    <string name="kit_drops_copy">Copy</string>
+    <string name="kit_drops_copied">Code copied</string>
+    <string name="kit_drops_hide">Hide this drop</string>
+    <string name="kit_drops_hide_code_title">Hide this drop and its code?</string>
+    <string name="kit_drops_hide_code">Redeem the code or copy it first. It won’t be shown here again.</string>
+    <string name="kit_drops_hide_yes">Hide</string>
+    <string name="kit_drops_cancel">Cancel</string>
+    <string name="kit_drops_turn_off">Turn off alerts</string>
+    <string name="kit_drops_alerts_off">Code drop alerts are off</string>
+    <!-- Settings, and the notification channel -->
+    <string name="kit_drops_alerts">Code drop alerts</string>
+    <string name="kit_drops_alerts_help">When free codes are coming, and the reminders you asked for</string>
+    <string name="kit_drops_have_code">I have a code</string>
+    <string name="kit_drops_have_code_help">Redeem it on Google Play</string>
+    <!-- The bell and the reminder -->
+    <string name="kit_drops_remind">Remind me at the start</string>
+    <string name="kit_drops_remind_on">Reminder is on</string>
+    <string name="kit_drops_reminder_on">We’ll remind you: %1$s</string>
+    <string name="kit_drops_reminder_off">Reminder off</string>
+    <string name="kit_drops_notice_now">Starting now. First come, first served.</string>
+    <string name="kit_drops_notice_any_minute">It can start any minute, until %1$s. First come, first served.</string>
+    <string name="kit_drops_open_place">Open %1$s</string>
+</resources>

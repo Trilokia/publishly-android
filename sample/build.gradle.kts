@@ -40,6 +40,8 @@ dependencies {
     implementation(project(":kit-oss-compose"))
     // "More apps": brings kit-promo, the one module that adds package visibility (<queries> for launcher apps)
     implementation(project(":kit-promo-compose"))
+    // Code drops: brings kit-drops, with the notification and boot permissions of its reminder
+    implementation(project(":kit-drops-compose"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -1,6 +1,7 @@
 package inc.trilokia.publishly.kit.sample
 
 import android.app.Application
+import inc.trilokia.publishly.kit.drops.Drops
 import inc.trilokia.publishly.kit.feedback.Feedback
 import inc.trilokia.publishly.kit.feedback.FeedbackSend
 
@@ -12,6 +13,13 @@ import inc.trilokia.publishly.kit.feedback.FeedbackSend
 class SampleApp : Application() {
     lateinit var feedback: Feedback
         private set
+
+    /**
+     * Code drops, built here so a reminder can ask `enabled` with no screen open. There is no file: the
+     * sample shows made-up drops (DropsScreen). A real app passes url = "https://your-site/drops.json"
+     * and enabled = { !isPro }
+     */
+    val drops by lazy { Drops(this, source = { null }, enabled = { true }) }
 
     override fun onCreate() {
         super.onCreate()

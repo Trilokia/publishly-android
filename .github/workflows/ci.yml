@@ -25,7 +25,10 @@ jobs:
       # template, saved Play pages); the sample build proves the library modules and the
       # AboutLibraries plugin still work together
       - name: Test the library
-        run: ./gradlew :kit:testDebugUnitTest :kit-promo:testDebugUnitTest :kit-oss:testDebugUnitTest --no-daemon --stacktrace
+        run: ./gradlew :kit:testDebugUnitTest :kit-promo:testDebugUnitTest :kit-oss:testDebugUnitTest :kit-drops:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Test the Google Sheet script
+        run: node --test drops-sheet/test/code.test.mjs
 
       - name: Build the sample app
         run: ./gradlew :sample:assembleDebug --no-daemon --stacktrace
@@ -37,7 +40,8 @@ jobs:
       - name: Publish the modules to the local Maven repo
         run: ./gradlew publishToMavenLocal --no-daemon
 
-      # Only kit-promo may ask to see other apps; an app with kit (and kit-compose) alone must not
+      # Only kit-promo may ask to see other apps; an app with kit (and kit-compose) alone must not.
+      # kit-drops asks for apps that open tg: links, and nothing wider. Its permissions stay out of kit
       - name: Check package visibility
         run: |
           for m in kit kit-compose; do
@@ -45,6 +49,13 @@ jobs:
               echo "::error::$m declares <queries>; package visibility belongs in kit-promo only"; exit 1
             fi
           done
+          manifest=build/intermediates/merged_manifest/release/processReleaseManifest/AndroidManifest.xml
+          if grep -q "POST_NOTIFICATIONS\|RECEIVE_BOOT_COMPLETED" kit/$manifest kit-compose/$manifest; then
+            echo "::error::the reminder's permissions belong in kit-drops only"; exit 1
+          fi
+          if grep -q "android.intent.category.LAUNCHER" kit-drops/$manifest; then
+            echo "::error::kit-drops asks to see launcher apps"; exit 1
+          fi
           grep -q "android.intent.category.LAUNCHER" kit-promo/build/intermediates/merged_manifest/release/processReleaseManifest/AndroidManifest.xml
 
       - name: Keep the test reports
@@ -56,4 +67,5 @@ jobs:
             kit/build/reports/tests/testDebugUnitTest
             kit-promo/build/reports/tests/testDebugUnitTest
             kit-oss/build/reports/tests/testDebugUnitTest
+            kit-drops/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore

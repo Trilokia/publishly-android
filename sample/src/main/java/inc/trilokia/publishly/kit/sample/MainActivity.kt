@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Brush
+import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.NewReleases
@@ -155,6 +156,7 @@ class MainActivity : ComponentActivity() {
                 var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
                 var customLook by rememberSaveable { mutableStateOf(false) }
                 var feedbackOpen by rememberSaveable { mutableStateOf(false) }
+                var dropsOpen by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = tab != Tab.HOME) { tab = Tab.HOME }
                 // Steps for the feedback report: what the user did before writing in
                 LaunchedEffect(tab) { feedback.log("Opened the ${tab.label} tab") }
@@ -183,6 +185,8 @@ class MainActivity : ComponentActivity() {
                         feedbackOpen = false
                         if (result == FeedbackResult.SENT) scope.launch { snackbarHost.showSnackbar("Thanks! Your feedback was sent.") }
                     })
+                } else if (dropsOpen) {
+                    DropsScreen((application as SampleApp).drops, onBack = { dropsOpen = false })
                 } else if (customLook) {
                     CustomLookScreen(updates, customReviewAsk, customPromos, whatsNew, onBack = { customLook = false })
                 } else Scaffold(
@@ -228,6 +232,7 @@ class MainActivity : ComponentActivity() {
                             onWhatsNewView = { whatsNew.openList(this@MainActivity) },
                             onLicencesView = { OpenSource.open(this@MainActivity) },
                             onCustomLook = { customLook = true },
+                            onDrops = { dropsOpen = true },
                             onFeedback = { feedbackOpen = true },
                             onFeedbackView = { feedback.open(this@MainActivity) },
                             onCrash = {
@@ -263,6 +268,7 @@ private fun HomeScreen(
     onWhatsNewView: () -> Unit,
     onLicencesView: () -> Unit,
     onCustomLook: () -> Unit,
+    onDrops: () -> Unit,
     onFeedback: () -> Unit,
     onFeedbackView: () -> Unit,
     onCrash: () -> Unit,
@@ -295,6 +301,11 @@ private fun HomeScreen(
         item {
             Section("What's new") {
                 ActionRow(Icons.Outlined.NewReleases, "This version's notes", "The after-update dialog, forced for the demo", onWhatsNewDialog)
+            }
+        }
+        item {
+            Section("Code drops") {
+                ActionRow(Icons.Outlined.CardGiftcard, "Code drops", "Every state: the card, the top-bar timer, the sheet, a code claimed in the app", onDrops)
             }
         }
         item {

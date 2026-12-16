@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.2.0
+
+Promo code drops, in two new modules. Nothing changes for an app that doesn't add them; the version is all a 3.1 app changes.
+
+- **`Drops`** (in `kit-drops`): one small public `drops.json` (or the same text from a `source`) says when codes are given away and where. The kit picks the one drop to show, counts down, and works out coming, live, all claimed and over on the phone. The last good file stays when a new one can't be read, and the file is read only while the app is on screen.
+- **Two ways to claim:** `claim`, any https link, opened in the Telegram, Discord, WhatsApp or Reddit app when it is there; or `codes`, an address that gives each phone one code inside the app, with Copy and "Redeem on Google Play". Asking again gives the same code.
+- **`drops-sheet/`:** a ready Google Sheet script that gives out the codes of Play Console's CSV, a setup guide, and a check to run against your own Sheet.
+- **Parts:** `DropCard`, `DropChip`, `DropSheet` and `DropSettings` in `kit-drops-compose`, each with a `content` slot to draw it yourself and `DropDefaults.style(…)`; `DropCardView` and `drops.showSheet(activity)` for View apps.
+- **A reminder** at the start, only for someone who taps the bell. The notification permission is asked then. No exact-alarm permission.
+- `kit-drops` adds `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and a `<queries>` entry for `tg:` links. `kit` and `kit-compose` add nothing new.
+- `drops.sample` shows every state in a debug build of your own app.
+- 54 new `kit_drops_*` strings, in English and Hindi.
+- Sample: a "Code drops" screen with a switch for every state.
+
 ## 3.1.0
 
 Feedback and bug reports. Nothing changes for an app that doesn't use them; the version is all a 3.0 app changes.

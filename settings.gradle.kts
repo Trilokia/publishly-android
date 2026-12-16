@@ -35,5 +35,10 @@ include(":kit-oss-compose")
 include(":kit-promo")
 // MoreAppsRow, MoreAppsList and FeaturedPromoDialog for Compose apps; depends on kit-promo and kit-compose
 include(":kit-promo-compose")
+// Promo code drops: the feed, the reminder, codes claimed in the app, the card as a plain View. On its own because
+// the reminder needs the notification and boot permissions
+include(":kit-drops")
+// DropCard, DropChip, DropSheet and DropSettings for Compose apps; depends on kit-drops
+include(":kit-drops-compose")
 // "Sample App": every feature behind a button, with sample update and release-notes text
 include(":sample")
